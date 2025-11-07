@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { API_BASE } from '../App'
 import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
+import FraudAlertDetails from '../components/FraudAlertDetails'
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null)
@@ -10,6 +11,7 @@ export default function AdminDashboard() {
   const [fraudAlerts, setFraudAlerts] = useState([])
   const [activeTab, setActiveTab] = useState('overview') // overview, users, providers, fraud
   const [loading, setLoading] = useState(true)
+  const [selectedAlert, setSelectedAlert] = useState(null)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -216,15 +218,25 @@ export default function AdminDashboard() {
                 <ProvidersTab providers={providers} onBan={handleBanProvider} />
               )}
               {activeTab === 'fraud' && (
-                <FraudTab alerts={fraudAlerts} />
+                <FraudTab alerts={fraudAlerts} onSelectAlert={setSelectedAlert} />
               )}
             </div>
           </div>
         </div>
       </div>
+      
+      {/* Fraud Alert Details Modal */}
+      {selectedAlert && (
+        <FraudAlertDetails 
+          alert={selectedAlert} 
+          onClose={() => setSelectedAlert(null)} 
+        />
+      )}
     </>
   )
 }
+
+// Fraud Alert Details Modal
 
 // Component: StatCard
 function StatCard({ icon, title, value, subtitle, color }) {
@@ -511,7 +523,7 @@ function ProvidersTab({ providers, onBan }) {
 }
 
 // Component: FraudTab
-function FraudTab({ alerts }) {
+function FraudTab({ alerts, onSelectAlert }) {
   return (
     <div>
       <h3 className="text-2xl font-black text-gray-800 mb-4">🚨 Fraud Alerts</h3>
@@ -551,6 +563,12 @@ function FraudTab({ alerts }) {
                     Alert ID: #{alert.id} • Provider ID: #{alert.provider_id}
                   </p>
                 </div>
+                <button
+                  onClick={() => onSelectAlert(alert)}
+                  className="ml-4 px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-all shadow-lg"
+                >
+                  📋 View Details
+                </button>
               </div>
             </div>
           ))
