@@ -3,6 +3,7 @@ import { API_BASE } from '../App'
 import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import FraudAlertDetails from '../components/FraudAlertDetails'
+import ReputationScoreModal from '../components/ReputationScoreModal'
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null)
@@ -12,6 +13,7 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('overview') // overview, users, providers, fraud
   const [loading, setLoading] = useState(true)
   const [selectedAlert, setSelectedAlert] = useState(null)
+  const [selectedProviderReputation, setSelectedProviderReputation] = useState(null)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -215,7 +217,7 @@ export default function AdminDashboard() {
                 <UsersTab users={users} onBan={handleBanUser} />
               )}
               {activeTab === 'providers' && (
-                <ProvidersTab providers={providers} onBan={handleBanProvider} />
+                <ProvidersTab providers={providers} onBan={handleBanProvider} onViewReputation={setSelectedProviderReputation} />
               )}
               {activeTab === 'fraud' && (
                 <FraudTab alerts={fraudAlerts} onSelectAlert={setSelectedAlert} />
@@ -230,6 +232,15 @@ export default function AdminDashboard() {
         <FraudAlertDetails 
           alert={selectedAlert} 
           onClose={() => setSelectedAlert(null)} 
+        />
+      )}
+
+      {/* Provider Reputation Details Modal */}
+      {selectedProviderReputation && (
+        <ReputationScoreModal 
+          provider={selectedProviderReputation} 
+          isOpen={!!selectedProviderReputation}
+          onClose={() => setSelectedProviderReputation(null)} 
         />
       )}
     </>
@@ -388,7 +399,7 @@ function UsersTab({ users, onBan }) {
 }
 
 // Component: ProvidersTab
-function ProvidersTab({ providers, onBan }) {
+function ProvidersTab({ providers, onBan, onViewReputation }) {
   const [selectedProvider, setSelectedProvider] = React.useState(null)
 
   return (
@@ -425,6 +436,12 @@ function ProvidersTab({ providers, onBan }) {
               </div>
               
               <div className="flex gap-2">
+                <button
+                  onClick={() => onViewReputation(provider)}
+                  className="px-6 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-lg font-bold text-sm transition-all shadow-lg"
+                >
+                  ⭐ View Reputation
+                </button>
                 {provider.banned ? (
                   <button
                     onClick={() => onBan(provider.id, false)}

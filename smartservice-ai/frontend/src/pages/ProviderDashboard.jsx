@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { API_BASE } from '../App'
 import Navbar from '../components/Navbar'
 import MarketIntelligence from '../components/MarketIntelligence'
+import ReputationScoringEngine from '../components/ReputationScoringEngine'
 
 export default function ProviderDashboard() {
   const [bookings, setBookings] = useState([])
@@ -139,6 +140,7 @@ export default function ProviderDashboard() {
               <TabButton active={activeTab === 'pending'} onClick={() => setActiveTab('pending')} icon="⏳" label={`Pending (${pendingBookings.length})`} badge={pendingBookings.length} />
               <TabButton active={activeTab === 'upcoming'} onClick={() => setActiveTab('upcoming')} icon="📅" label="Upcoming" />
               <TabButton active={activeTab === 'completed'} onClick={() => setActiveTab('completed')} icon="✅" label="Completed" />
+              <TabButton active={activeTab === 'reputation'} onClick={() => setActiveTab('reputation')} icon="🏆" label="Reputation Score" />
               <TabButton active={activeTab === 'market'} onClick={() => setActiveTab('market')} icon="🎯" label="Market Intel" />
             </div>
           </div>
@@ -244,6 +246,10 @@ export default function ProviderDashboard() {
                   <BookingCard key={booking.id} booking={booking} showReview />
                 ))}
               </div>
+            )}
+
+            {activeTab === 'reputation' && (
+              <ReputationScoringEngine providerId={52} />
             )}
 
             {activeTab === 'market' && (

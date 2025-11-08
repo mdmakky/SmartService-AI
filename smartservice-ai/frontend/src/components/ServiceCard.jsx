@@ -1,8 +1,11 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import ReputationScoreBadge from './ReputationScoreBadge'
+import ReputationScoreModal from './ReputationScoreModal'
 
 export default function ServiceCard({ provider, onBookNow }) {
   const navigate = useNavigate()
+  const [showReputationModal, setShowReputationModal] = useState(false)
   const reputation = provider.reputation || {}
   const reputationScore = reputation.reputation_score || provider.ai_match_score || 75
   const matchScore = provider.ai_match_score || 85
@@ -31,11 +34,9 @@ export default function ServiceCard({ provider, onBookNow }) {
         <div className="relative h-32 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 overflow-hidden">
           <div className="absolute inset-0 opacity-30" style={{backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 L40 10 M10 0 L10 40 M0 20 L40 20 M20 0 L20 40 M0 30 L40 30 M30 0 L30 40' fill='none' stroke='white' stroke-opacity='0.1' stroke-width='1'/%3E%3C/svg%3E\")"}}></div>
           
-          {/* Badge */}
+          {/* Reputation Badge */}
           <div className="absolute top-4 right-4">
-            <div className={`px-3 py-1 bg-gradient-to-r ${getBadgeGradient()} rounded-full shadow-lg backdrop-blur-sm`}>
-              <span className="text-xs font-bold text-white">{getBadgeLabel()}</span>
-            </div>
+            <ReputationScoreBadge provider={provider} detailed={false} />
           </div>
           
           {/* Match Score */}
@@ -113,7 +114,7 @@ export default function ServiceCard({ provider, onBookNow }) {
           {/* Action Buttons */}
           <div className="flex gap-2">
             <button
-              onClick={() => navigate(`/provider/${provider.id}`)}
+              onClick={() => setShowReputationModal(true)}
               className="flex-1 py-3 rounded-xl font-semibold transition-all duration-300 bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:shadow-xl hover:shadow-purple-500/50 hover:scale-105"
             >
               View Profile
@@ -127,6 +128,13 @@ export default function ServiceCard({ provider, onBookNow }) {
           </div>
         </div>
       </div>
+
+      {/* Reputation Score Modal */}
+      <ReputationScoreModal 
+        provider={provider} 
+        isOpen={showReputationModal} 
+        onClose={() => setShowReputationModal(false)} 
+      />
     </div>
   )
 }
